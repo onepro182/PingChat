@@ -1,7 +1,7 @@
 {
   "name": "ping-ai-desktop",
   "productName": "Ping AI",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Ping AI : application Windows avec pont WhatsApp (non officiel)",
   "author": "onepro182",
   "main": "main.js",

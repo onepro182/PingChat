@@ -1,6 +1,6 @@
 # Ping AI for Windows (desktop app)
 
-1. Download `PingAI-Portable-1.8.0.exe` from the Releases page:
+1. Download `PingAI-Portable-1.8.1.exe` from the Releases page:
    https://github.com/onepro182/PingChat/releases
 2. Double-click it. No Node, no terminal, no install needed.
 3. Windows may show "Windows protected your PC" (the app is not code-signed).

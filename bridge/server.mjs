@@ -1127,7 +1127,7 @@ function webmOpusToOgg(buf) {
   let oh;
   if (head && head.length >= 19 && head.toString('latin1', 0, 8) === 'OpusHead') oh = Buffer.from(head);
   else { oh = Buffer.alloc(19); oh.write('OpusHead', 0, 'latin1'); oh[8] = 1; oh[9] = 1; oh.writeUInt16LE(312, 10); oh.writeUInt32LE(48000, 12); oh.writeUInt16LE(0, 16); oh[18] = 0; }
-  const tags = Buffer.concat([Buffer.from('OpusTags', 'latin1'), Buffer.from([8, 0, 0, 0]), Buffer.from('Ping AI', 'latin1'), Buffer.from([0, 0, 0, 0])]);
+  const tags = Buffer.concat([Buffer.from('OpusTags', 'latin1'), Buffer.from([8, 0, 0, 0]), Buffer.from('PingChat', 'latin1'), Buffer.from([0, 0, 0, 0])]);
   const serial = (Math.random() * 0xffffffff) >>> 0; let seq = 0; const pages = [];
   pages.push(oggPage(oh, 0, serial, seq++, 2)); pages.push(oggPage(tags, 0, serial, seq++, 0));
   let gp = 0; let total = 0;

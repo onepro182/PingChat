@@ -1169,7 +1169,7 @@
   const wb = { on: false, es: null, status: "starting", acc: null, accounts: [], av: {}, avMiss: {}, hits: {}, jump: null, settings: { readReceipts: true, typing: true } };
   function wbApi(path, body) {
     const q = (path.indexOf("?") < 0 ? "?" : "&") + "acc=" + encodeURIComponent(wb.acc || "");
-    const opt = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Ping AI": "1" }, body: JSON.stringify(Object.assign({ acc: wb.acc }, body)) } : {};
+    const opt = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-PingChat": "1" }, body: JSON.stringify(Object.assign({ acc: wb.acc }, body)) } : {};
     return fetch("api/" + path + (body ? "" : q), opt).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: "Pont injoignable (l'application est-elle ouverte ?)" }; });
   }
   function accName(a, idx) {
@@ -1620,7 +1620,7 @@
       $("call-dismiss").onclick = function () { $("call-banner").classList.add("hidden"); };
       $("call-reject").onclick = function () {
         if (!callInfo) return;
-        fetch("api/call/reject", { method: "POST", headers: { "Content-Type": "application/json", "X-Ping AI": "1" }, body: JSON.stringify({ acc: callInfo.acc, id: callInfo.id, from: callInfo.from }) })
+        fetch("api/call/reject", { method: "POST", headers: { "Content-Type": "application/json", "X-PingChat": "1" }, body: JSON.stringify({ acc: callInfo.acc, id: callInfo.id, from: callInfo.from }) })
           .then(function (r) { return r.json(); }).then(function (r) { toast(r && r.ok ? "Appel refuse" : "Refus impossible : " + ((r && r.error) || "")); });
         $("call-banner").classList.add("hidden");
       };
@@ -2138,7 +2138,7 @@
       body.appendChild(el("p", "pro-note", "La sauvegarde contient les discussions, messages, contacts, notes, rendez-vous et reglages de CE compte (" + accNameById(wb.acc) + "). Elle ne contient PAS la session WhatsApp ni les photos/documents. ATTENTION : c'est une donnee de sante en clair, sauf si tu mets un mot de passe. Garde-la sur un support que tu controles (cle USB chiffree, disque du cabinet), jamais dans un cloud public."));
       const pw = inp("password", "", "Mot de passe (facultatif mais conseille)"); body.appendChild(field("Mot de passe de chiffrement", pw));
       const dl = el("button", "btn", "Telecharger une sauvegarde"); dl.onclick = function () {
-        fetch("api/backup", { method: "POST", headers: { "Content-Type": "application/json", "X-Ping AI": "1" }, body: JSON.stringify({ acc: wb.acc, pass: pw.value }) }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); }).then(function (b) { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "pingchat-sauvegarde-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); toast(pw.value ? "Sauvegarde chiffree telechargee" : "Sauvegarde (non chiffree) telechargee"); }).catch(function (e) { toast("Echec : " + e.message); });
+        fetch("api/backup", { method: "POST", headers: { "Content-Type": "application/json", "X-PingChat": "1" }, body: JSON.stringify({ acc: wb.acc, pass: pw.value }) }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); }).then(function (b) { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "pingchat-sauvegarde-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); toast(pw.value ? "Sauvegarde chiffree telechargee" : "Sauvegarde (non chiffree) telechargee"); }).catch(function (e) { toast("Echec : " + e.message); });
       };
       function doRestore(body2, label) {
         if (!confirm("Restaurer " + label + " ?\n\nLes discussions, notes, rendez-vous et reglages de ce compte seront REMPLACES. Une copie de l'etat actuel est gardee avant (pre-restore).")) return;
