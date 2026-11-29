@@ -95,6 +95,7 @@ function createWindow() {
   const forceShow = () => { if (win && !win.isVisible() && !process.argv.includes('--hidden')) { log('affichage force'); win.show(); } };
   win.webContents.on('did-fail-load', (e, code, desc, url) => { log('did-fail-load', code, desc, url); forceShow(); });
   win.webContents.on('render-process-gone', (e, d) => log('render-process-gone', d));
+  win.on('unresponsive', () => log('fenetre ne repond plus'));
   win.webContents.on('did-finish-load', () => log('page chargee'));
   setTimeout(forceShow, 6000);
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
@@ -150,5 +151,14 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
 }).catch((e) => { fatal('erreur inattendue', e); app.exit(1); });
 
 app.on('child-process-gone', (e, d) => log('child-process-gone', d));
+// Traces pour comprendre une fermeture inattendue + rechargement automatique de la fenetre
+process.on('exit', (c) => { try { log('exit code', c); } catch {} });
+app.on('will-quit', () => log('will-quit, quitting =', quitting));
+app.on('quit', (e, c) => log('quit', c));
+app.on('render-process-gone', (e, wc, d) => { log('render-process-gone (app)', d); try { if (!quitting && win && !win.isDestroyed()) setTimeout(() => win && !win.isDestroyed() && win.loadURL(URL_ROOT), 1000); } catch {} });
+app.whenReady().then(() => {
+  try { require('electron').powerSaveBlocker.start('prevent-app-suspension'); } catch {}  // garde la connexion WhatsApp active
+  try { require('electron').powerMonitor.on('resume', () => log('reveil de la veille')); } catch {}
+});
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => { /* reste actif dans la zone de notification */ });

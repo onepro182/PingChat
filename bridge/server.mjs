@@ -283,47 +283,70 @@ function createAccount(id, dir) {
   let sock = null;
   let stopping = false;
     let removed = false;
+  let startedAt = 0, failCount = 0, starting = false, restartTimer = null;
+  // Copie de secours de la session (creds.json) : si le fichier est abime (arret brutal), on le restaure
+  const CREDS = path.join(AUTH, 'creds.json'), CREDS_BAK = path.join(AUTH, 'creds.bak.json');
+  function credsOk(f) { try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); return !!(o && o.noiseKey && o.signedIdentityKey); } catch { return false; } }
+  function protectCreds() { try { if (fs.existsSync(CREDS) && credsOk(CREDS)) fs.copyFileSync(CREDS, CREDS_BAK); else if (credsOk(CREDS_BAK)) { fs.copyFileSync(CREDS_BAK, CREDS); console.error('session restauree depuis la copie de secours'); } } catch {} }
+  function scheduleStart(ms) { if (removed) return; clearTimeout(restartTimer); restartTimer = setTimeout(() => { start().catch((e) => { console.error('Erreur de redemarrage :', e); scheduleStart(10000); }); }, ms); }
   async function start() {
-    if (removed) return;
+    if (removed || starting) return;
+    starting = true; let saveCreds;
+    try {
+    try { if (sock) { const o = sock; sock = null; o.ev.removeAllListeners(); o.end(undefined); } } catch {}
     state.status = 'starting'; state.error = null; emit('state', publicState());
-    const { state: auth, saveCreds } = await useMultiFileAuthState(AUTH);
+    fs.mkdirSync(AUTH, { recursive: true }); protectCreds();
+    const { state: auth0, saveCreds: save0 } = await useMultiFileAuthState(AUTH);
+    const auth = auth0;
+    saveCreds = async () => { await save0(); try { if (credsOk(CREDS)) fs.copyFileSync(CREDS, CREDS_BAK); } catch {} };
     let version;
     try { version = (await fetchLatestBaileysVersion()).version; } catch {}
     if (removed) return;
-    sock = makeWASocket({
+    const mySock = makeWASocket({
       version, auth,
       logger: pino({ level: 'silent' }),
       browser: Browsers.macOS('Desktop'),
       markOnlineOnConnect: false,       // ne te montre pas "en ligne"
       syncFullHistory: false,
       generateHighQualityLinkPreview: false,
+      keepAliveIntervalMs: 20000,
+      connectTimeoutMs: 60000,
     });
+    sock = mySock; startedAt = Date.now();
+    } finally { starting = false; }
+    const mySock1 = sock;
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', async (u) => {
+      if (sock !== mySock1) return;
       if (u.qr) {
         state.status = 'qr';
         state.qr = await QRCode.toDataURL(u.qr, { margin: 1, scale: 8 });
         emit('state', publicState());
       }
       if (u.connection === 'open') {
-        state.status = 'open'; state.qr = null;
+        state.status = 'open'; state.qr = null; failCount = 0; protectCreds();
         resolveLids(); loadGroups();
         state.me = sock.user ? { id: jidNormalizedUser(sock.user.id), name: sock.user.name || '' } : null;
         emit('state', publicState());
       }
       if (u.connection === 'close') {
         const code = u.lastDisconnect?.error?.output?.statusCode;
+        console.error('connexion fermee, code', code, String(u.lastDisconnect?.error?.message || ''));
         state.qr = null;
         if (code === DisconnectReason.loggedOut) {
-          // deconnecte depuis le telephone : on efface la session et on redemande un QR
+          // deconnecte depuis le telephone : on garde une copie de l'ancienne session puis on redemande un QR
           state.status = 'logged_out';
-          try { fs.rmSync(AUTH, { recursive: true, force: true }); fs.mkdirSync(AUTH, { recursive: true }); } catch {}
+          try { const old = AUTH + '.old'; fs.rmSync(old, { recursive: true, force: true }); fs.renameSync(AUTH, old); } catch { try { fs.rmSync(AUTH, { recursive: true, force: true }); } catch {} }
+          try { fs.mkdirSync(AUTH, { recursive: true }); } catch {}
           chats = new Map(); msgs = new Map(); contacts = new Map(); notifies = new Map(); lidPn = new Map(); saveSoon();
           emit('state', publicState());
-          if (!removed) setTimeout(start, 1500);
+          scheduleStart(1500);
         } else if (!stopping && !removed) {
-          state.status = 'reconnecting'; emit('state', publicState());
-          if (!removed) setTimeout(start, 2500);
+          const replaced = code === DisconnectReason.connectionReplaced;
+          state.status = 'reconnecting'; if (replaced) state.error = 'session ouverte ailleurs'; emit('state', publicState());
+          failCount++;
+          // 515 (redemarrage demande apres le scan) : tout de suite. Sinon attente croissante (2,5 s ... 30 s), 60 s si la session est utilisee ailleurs
+          scheduleStart(code === DisconnectReason.restartRequired ? 500 : replaced ? 60000 : Math.min(30000, 2500 * Math.pow(2, Math.min(failCount - 1, 4))));
         }
       }
     });
@@ -1016,12 +1039,12 @@ function createAccount(id, dir) {
     return fs.existsSync(full) ? full : null;
   }
   async function destroy(wipe) {
-    removed = true; stopping = true; clearTimeout(saveTimer); clearInterval(proInterval); clearInterval(backupAutoInt);
+    removed = true; stopping = true; clearTimeout(restartTimer); clearTimeout(saveTimer); clearInterval(proInterval); clearInterval(backupAutoInt);
     try { if (wipe) await sock?.logout(); } catch {}
     try { sock?.end(undefined); } catch {}
     if (wipe) { const rm = () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} }; rm(); setTimeout(rm, 3000); }
   }
-  start().catch((e) => { console.error('Erreur de demarrage :', e); state.status = 'error'; state.error = String(e.message || e); emit('state', publicState()); });
+  start().catch((e) => { console.error('Erreur de demarrage :', e); state.status = 'error'; state.error = String(e.message || e); scheduleStart(10000); emit('state', publicState()); });
   return {
     id, publicState, unreadTotal, canon, destroy,
     chatList: () => [...chats.keys()].map(chatView).filter((c) => c.ts || c.last).sort((a, b) => b.ts - a.ts),
