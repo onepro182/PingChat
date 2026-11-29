@@ -74,7 +74,7 @@
     $('accs').querySelectorAll('.pill').forEach((b) => b.onclick = () => { state.sel = +b.dataset.i; render(); });
     $('demo').checked = state.demo;
     const b = $('banner');
-    if (state.demo || state.fallback) { b.className = 'banner demo'; b.textContent = state.fallback ? "Données de démonstration : PingChat n'est pas lancé sur cet appareil, voici un exemple de ce que vous verrez." : 'Données de démonstration : rien de ce qui est affiché ici ne vient de vos patients.'; }
+    if (state.demo || state.fallback) { b.className = 'banner demo'; b.textContent = state.fallback ? "Données de démonstration : Ping AI n'est pas lancé sur cet appareil, voici un exemple de ce que vous verrez." : 'Données de démonstration : rien de ce qui est affiché ici ne vient de vos patients.'; }
     else b.className = 'banner hidden';
     $('foot-mode').textContent = state.demo || state.fallback ? 'Mode démo.' : '';
     if (!items.length) { $('main').querySelector('.kpis').innerHTML = ''; return emptyAll(); }
@@ -82,7 +82,7 @@
     const now = d.now || Date.now();
     $('clinic').textContent = (d.brand && d.brand.name) || 'Tableau de bord';
     const lg = $('clinic-logo'); if (d.brand && d.brand.logo && /^(data:image|\/)/.test(d.brand.logo)) { lg.src = d.brand.logo; lg.classList.remove('hidden'); } else lg.classList.add('hidden');
-    document.title = 'Tableau de bord · ' + ((d.brand && d.brand.name) || 'PingChat');
+    document.title = 'Tableau de bord · ' + ((d.brand && d.brand.name) || 'Ping AI');
     $('today-title').textContent = new Date(now).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     const nT = d.today.length; $('today-sub').textContent = nT ? nT + ' rendez-vous aujourd’hui' : 'Aucun rendez-vous aujourd’hui';
     const cs = d.status === 'open' ? ['ok', 'WhatsApp connecté'] : d.status === 'partial' ? ['warn', 'Connexion partielle'] : d.status === 'qr' || d.status === 'connecting' ? ['warn', 'WhatsApp en attente'] : ['off', 'WhatsApp non lié'];
@@ -111,7 +111,7 @@
     $('ch-msgs').innerHTML = d.days.some((x) => x.in || x.out) ? '<div class="bars">' + d.days.map((x) => '<div class="col"><div class="n">' + (x.in + x.out) + '</div><div class="stack"><div class="bar" title="Reçus ' + x.in + '" style="height:' + 100 * x.in / mx + '%;background:var(--indigo)"></div><div class="bar" title="Envoyés ' + x.out + '" style="height:' + 100 * x.out / mx + '%;background:var(--coral)"></div></div><div class="x">' + wd(x.t) + '</div></div>').join('') + '</div>' : empt('Aucun message', 'Les messages des 7 derniers jours apparaîtront ici.');
     // appts chart
     const am = Math.max(1, ...wk.map((x) => x.confirmed + x.pending + x.cancelled + x.past));
-    $('ch-appts').innerHTML = tot ? '<div class="bars">' + wk.map((x) => { const t = x.confirmed + x.pending + x.cancelled + x.past; const seg = (v, c) => v ? '<div style="height:' + 100 * v / t + '%;background:' + c + '"></div>' : ''; return '<div class="col"><div class="n">' + (t || '') + '</div><div class="stack"><div class="stk" style="height:' + 100 * t / am + '%">' + seg(x.confirmed + x.past, 'var(--green)') + seg(x.pending, 'var(--amber)') + seg(x.cancelled, 'var(--red)') + '</div></div><div class="x">' + wd(x.t) + '</div></div>'; }).join('') + '</div>' : empt('Aucun rendez-vous', 'Ajoutez des rendez-vous dans PingChat : ils s’afficheront ici par jour et par statut.');
+    $('ch-appts').innerHTML = tot ? '<div class="bars">' + wk.map((x) => { const t = x.confirmed + x.pending + x.cancelled + x.past; const seg = (v, c) => v ? '<div style="height:' + 100 * v / t + '%;background:' + c + '"></div>' : ''; return '<div class="col"><div class="n">' + (t || '') + '</div><div class="stack"><div class="stk" style="height:' + 100 * t / am + '%">' + seg(x.confirmed + x.past, 'var(--green)') + seg(x.pending, 'var(--amber)') + seg(x.cancelled, 'var(--red)') + '</div></div><div class="x">' + wd(x.t) + '</div></div>'; }).join('') + '</div>' : empt('Aucun rendez-vous', 'Ajoutez des rendez-vous dans Ping AI : ils s’afficheront ici par jour et par statut.');
     // donut
     const parts = [['Confirmés', conf + past, '#34c98a'], ['En attente', pend, '#ffb547'], ['Annulés', canc, '#e5484d']]; const pt = parts.reduce((t, p) => t + p[1], 0);
     if (pt) { let acc = 0; const R = 54, C = 2 * Math.PI * R; const arcs = parts.map((p) => { const len = C * p[1] / pt; const s = '<circle r="' + R + '" cx="70" cy="70" fill="none" stroke="' + p[2] + '" stroke-width="20" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-acc) + '" transform="rotate(-90 70 70)"/>'; acc += len; return s; }).join('');
@@ -131,11 +131,11 @@
     const au = d.auto || {};
     const ar = (t, s, on) => '<div class="auto"><span class="dot" style="background:' + (on ? 'var(--green)' : 'var(--muted)') + '"></span><div class="m"><b>' + t + '</b><small>' + s + '</small></div><span class="badge ' + (on ? 'b-confirmed' : 'b-past') + '">' + (on ? 'Actif' : 'Inactif') + '</span></div>';
     $('autos').innerHTML = ar('Réponse automatique', au.open ? 'Cabinet ouvert maintenant' : 'Cabinet fermé maintenant', !!au.on) + ar('Rappels de rendez-vous', 'Envoi ' + (au.reminderHours || 24) + ' h avant', true) + ar('Messages programmés', (d.sched.pending || 0) + ' en attente' + (d.sched.missed ? ' · ' + d.sched.missed + ' manqué(s)' : '') + (d.sched.failed ? ' · ' + d.sched.failed + ' échoué(s)' : ''), d.sched.pending > 0);
-    $('labels').innerHTML = (d.labels || []).length ? d.labels.map((l) => '<span class="lab"><i style="background:' + esc(/^#[0-9a-f]{3,8}$/i.test(l.color) ? l.color : '#5b49f0') + '"></i>' + esc(l.name) + ' <b>' + l.n + '</b></span>').join('') : empt('Aucune étiquette', 'Créez des étiquettes dans PingChat pour classer vos patients.');
+    $('labels').innerHTML = (d.labels || []).length ? d.labels.map((l) => '<span class="lab"><i style="background:' + esc(/^#[0-9a-f]{3,8}$/i.test(l.color) ? l.color : '#5b49f0') + '"></i>' + esc(l.name) + ' <b>' + l.n + '</b></span>').join('') : empt('Aucune étiquette', 'Créez des étiquettes dans Ping AI pour classer vos patients.');
   }
   const empt = (a, b) => '<div class="empty"><b>' + a + '</b>' + b + '</div>';
   const apRow = (a) => '<div class="row"><span class="t">' + fmtT(a.at) + '</span><div class="m"><b>' + esc(a.name) + '</b><small>' + esc(a.note || '') + '</small></div><span class="badge b-' + esc(a.status) + '">' + (STAT[a.status] || esc(a.status)) + '</span></div>';
-  function emptyAll() { $('conn').className = 'chip off'; $('conn').textContent = 'Aucun compte'; $('kpis').innerHTML = '<div class="welcome" style="grid-column:1/-1"><h2>Aucun compte WhatsApp lié</h2><p>Liez un compte dans PingChat, ou regardez la démo.</p><button class="btn" id="see-demo">Voir la démo</button></div>'; $('see-demo').onclick = () => { state.demo = true; load(); }; }
+  function emptyAll() { $('conn').className = 'chip off'; $('conn').textContent = 'Aucun compte'; $('kpis').innerHTML = '<div class="welcome" style="grid-column:1/-1"><h2>Aucun compte WhatsApp lié</h2><p>Liez un compte dans Ping AI, ou regardez la démo.</p><button class="btn" id="see-demo">Voir la démo</button></div>'; $('see-demo').onclick = () => { state.demo = true; load(); }; }
 
   $('demo').onchange = (e) => { state.demo = e.target.checked; state.sel = 0; load(); };
   $('refresh').onclick = load;

@@ -1,8 +1,8 @@
 {
-  "name": "pingchat-desktop",
-  "productName": "PingChat",
-  "version": "1.7.0",
-  "description": "PingChat : application Windows avec pont WhatsApp (non officiel)",
+  "name": "ping-ai-desktop",
+  "productName": "Ping AI",
+  "version": "1.8.0",
+  "description": "Ping AI : application Windows avec pont WhatsApp (non officiel)",
   "author": "onepro182",
   "main": "main.js",
   "private": true,
@@ -21,8 +21,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.onepro182.pingchat",
-    "productName": "PingChat",
+    "appId": "com.onepro182.pingai",
+    "productName": "Ping AI",
     "directories": {
       "output": "dist"
     },
@@ -39,7 +39,7 @@
         "nsis",
         "portable"
       ],
-      "artifactName": "PingChat-Setup-${version}-${arch}.${ext}"
+      "artifactName": "PingAI-Setup-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -47,11 +47,11 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "PingChat",
+      "shortcutName": "Ping AI",
       "deleteAppDataOnUninstall": false
     },
     "portable": {
-      "artifactName": "PingChat-Portable-${version}-${arch}.${ext}"
+      "artifactName": "PingAI-Portable-${version}-${arch}.${ext}"
     },
     "compression": "normal",
     "electronLanguages": [

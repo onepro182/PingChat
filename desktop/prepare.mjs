@@ -1,4 +1,4 @@
-// Copie l'interface PingChat et le pont WhatsApp dans desktop/src/ avant le build
+// Copie l'interface Ping AI et le pont WhatsApp dans desktop/src/ avant le build
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -16,7 +16,7 @@
     "Mode non officiel : utilise de preference un numero secondaire.": "وضع غير رسمي : يُفضَّل استعمال رقم ثانوي.", "Mode sombre": "الوضع الداكن",
     "Non lues": "غير مقروءة", "Note privee...": "ملاحظة خاصة...", "Notifications": "الإشعارات", "Nouveau groupe": "مجموعة جديدة", "Nouvelle discussion": "محادثة جديدة",
     "Options": "خيارات", "Options de la discussion": "خيارات المحادثة", "Ouvre WhatsApp sur ton telephone": "افتح واتساب على هاتفك", "Photo": "صورة",
-    "PingChat est verrouille": "PingChat مقفل", "Precedent": "السابق", "Preparation du code QR...": "جارٍ تحضير رمز QR...", "Publier": "نشر",
+    "Ping AI est verrouille": "Ping AI مقفل", "Precedent": "السابق", "Preparation du code QR...": "جارٍ تحضير رمز QR...", "Publier": "نشر",
     "Rechercher": "بحث", "Rechercher dans la discussion": "البحث في المحادثة", "Rechercher ou demarrer une discussion": "ابحث أو ابدأ محادثة", "Rechercher...": "بحث...",
     "Refuser": "رفض", "Reinitialiser les donnees": "إعادة ضبط البيانات", "Rendez-vous / programmer": "موعد / جدولة", "Retour a la liste": "الرجوع إلى القائمة",
     "Sons": "الأصوات", "Statuts": "الحالات", "Suivant": "التالي", "Supprimer la discussion": "حذف المحادثة", "Supprimer le statut": "حذف الحالة",

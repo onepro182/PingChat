@@ -1,4 +1,4 @@
-// PingChat Desktop (Electron) : fenetre + icone de zone de notification + pont WhatsApp integre.
+// Ping AI Desktop (Electron) : fenetre + icone de zone de notification + pont WhatsApp integre.
 // Le pont ecoute uniquement sur 127.0.0.1. La session WhatsApp est stockee dans le dossier AppData de l'utilisateur.
 const fs = require('node:fs');
 const { app, BrowserWindow, Tray, Menu, shell, session, nativeImage, Notification, dialog } = require('electron');
@@ -8,7 +8,7 @@ const http = require('node:http');
 const { pathToFileURL } = require('node:url');
 
 // ---- Journal : %APPDATA%\PingChat\pingchat.log (jamais de secret dedans) ----
-app.setName('PingChat');
+app.setName('Ping AI');
 let LOG = null;
 try { app.setPath('userData', path.join(app.getPath('appData'), 'PingChat')); } catch {}
 try {
@@ -20,12 +20,12 @@ function log(...a) {
   const line = new Date().toISOString() + ' ' + a.map((x) => (x instanceof Error ? (x.stack || x.message) : typeof x === 'string' ? x : JSON.stringify(x))).join(' ');
   try { if (LOG) fs.appendFileSync(LOG, line + '\n'); } catch {}
 }
-log('--- demarrage PingChat', app.getVersion(), 'electron', process.versions.electron, 'node', process.versions.node, process.platform, process.arch, 'args', process.argv.slice(1));
+log('--- demarrage Ping AI', app.getVersion(), 'electron', process.versions.electron, 'node', process.versions.node, process.platform, process.arch, 'args', process.argv.slice(1));
 let fatalShown = false;
 function fatal(title, e) {
   log('FATAL', title, e);
   if (fatalShown) return; fatalShown = true;
-  try { dialog.showErrorBox('PingChat : ' + title, String((e && (e.message || e)) || e) + '\n\nDetails dans : ' + (LOG || 'pingchat.log')); } catch {}
+  try { dialog.showErrorBox('Ping AI : ' + title, String((e && (e.message || e)) || e) + '\n\nDetails dans : ' + (LOG || 'pingchat.log')); } catch {}
 }
 process.on('uncaughtException', (e) => { log('uncaughtException', e); if (!started) fatal('erreur au demarrage', e); });
 process.on('unhandledRejection', (e) => log('unhandledRejection', e));
@@ -74,7 +74,7 @@ const LABEL = { open: 'WhatsApp connecte', qr: 'en attente du scan QR', reconnec
 async function refreshTray() {
   const s = await getState();
   lastStatus = s ? s.status : 'arrete';
-  if (tray) { tray.setToolTip('PingChat - ' + (LABEL[lastStatus] || lastStatus)); buildMenu(); }
+  if (tray) { tray.setToolTip('Ping AI - ' + (LABEL[lastStatus] || lastStatus)); buildMenu(); }
 }
 
 function showWindow() {
@@ -86,11 +86,11 @@ function showWindow() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1200, height: 800, minWidth: 420, minHeight: 560,
-    title: 'PingChat', icon: path.join(__dirname, 'build', 'tray.png'), backgroundColor: '#111b21', show: false, autoHideMenuBar: true,
+    title: 'Ping AI', icon: path.join(__dirname, 'build', 'tray.png'), backgroundColor: '#111b21', show: false, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   win.setMenuBarVisibility(false);
-  const SPLASH = 'data:text/html;charset=utf-8,' + encodeURIComponent('<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111b21;color:#e9edef;font-family:Segoe UI,Arial,sans-serif"><div style="font-size:34px;font-weight:700;color:#25d366">PingChat</div><p style="opacity:.8">Demarrage en cours...</p></body>');
+  const SPLASH = 'data:text/html;charset=utf-8,' + encodeURIComponent('<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#111b21;color:#e9edef;font-family:Segoe UI,Arial,sans-serif"><div style="font-size:34px;font-weight:700;color:#25d366">Ping AI</div><p style="opacity:.8">Demarrage en cours...</p></body>');
   win.loadURL(started ? URL_ROOT : SPLASH).catch((e) => { if (!/ERR_ABORTED/.test(String(e))) log('loadURL', e); });
   const forceShow = () => { if (win && !win.isVisible() && !process.argv.includes('--hidden')) { log('affichage force'); win.show(); } };
   win.webContents.on('did-fail-load', (e, code, desc, url) => { log('did-fail-load', code, desc, url); forceShow(); });
@@ -104,7 +104,7 @@ function createWindow() {
     e.preventDefault(); win.hide();
     if (!global.__hintShown && Notification.isSupported()) {
       global.__hintShown = true;
-      new Notification({ title: 'PingChat', body: 'PingChat continue en arriere-plan. Clic droit sur l\'icone pres de l\'horloge pour quitter.' }).show();
+      new Notification({ title: 'Ping AI', body: 'Ping AI continue en arriere-plan. Clic droit sur l\'icone pres de l\'horloge pour quitter.' }).show();
     }
   });
   win.on('closed', () => { win = null; });
@@ -118,7 +118,7 @@ function createWindow() {
 function buildMenu() {
   const login = app.getLoginItemSettings().openAtLogin;
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Ouvrir PingChat', click: showWindow },
+    { label: 'Ouvrir Ping AI', click: showWindow },
     { label: 'Etat : ' + (LABEL[lastStatus] || lastStatus), enabled: false },
     { type: 'separator' },
     { label: 'Demarrer avec Windows', type: 'checkbox', checked: login,
@@ -141,7 +141,7 @@ if (app.hasSingleInstanceLock()) app.whenReady().then(async () => {
   catch (e) { fatal('impossible de demarrer', e); app.exit(1); return; }
   if (win) win.loadURL(URL_ROOT).catch((e) => { if (!/ERR_ABORTED/.test(String(e))) log('loadURL', e); });
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'build', 'tray.png')));
-  tray.setToolTip('PingChat');
+  tray.setToolTip('Ping AI');
   tray.on('click', showWindow); tray.on('double-click', showWindow);
   buildMenu();
   setInterval(refreshTray, 5000);

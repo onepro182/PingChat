@@ -1,4 +1,4 @@
-# PingChat
+# Ping AI
 
 > Windows app (recommended): see [docs/DESKTOP-APP.md](docs/DESKTOP-APP.md)
 

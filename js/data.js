@@ -1,5 +1,5 @@
 /* ==========================================================
-   PingChat - donnees fictives (mock data)
+   Ping AI - donnees fictives (mock data)
    Structure prete pour un futur branchement backend :
    remplacer CONVERSATIONS par des appels API / WebSocket.
    ========================================================== */
@@ -29,7 +29,7 @@ const CONVERSATIONS = [
       {
         date: "Aujourd'hui",
         messages: [
-          { from: "in", text: "Salut ! Je suis Instinct, ton contact par defaut sur PingChat. 👋", time: "09:00" },
+          { from: "in", text: "Salut ! Je suis Instinct, ton contact par defaut sur Ping AI. 👋", time: "09:00" },
         ],
       },
     ],
@@ -153,7 +153,7 @@ const AUTO_REPLIES = [
 ];
 
 // Reponse d'Instinct (la version actuelle est locale, sans serveur)
-const INSTINCT_REPLY = "Cette version de PingChat est une demo locale : ton message n'est pas envoye au " + INSTINCT_PHONE + ". Il faudra un serveur pour ca.";
+const INSTINCT_REPLY = "Cette version de Ping AI est une demo locale : ton message n'est pas envoye au " + INSTINCT_PHONE + ". Il faudra un serveur pour ca.";
 
 // Statuts de demonstration (expirent apres 24 h)
 const DEMO_STORIES = [

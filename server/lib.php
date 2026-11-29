@@ -1,5 +1,5 @@
 <?php
-// PingChat - fonctions communes (config, base SQLite, appels WhatsApp Cloud API)
+// Ping AI - fonctions communes (config, base SQLite, appels WhatsApp Cloud API)
 
 function pc_config() {
     static $cfg = null;

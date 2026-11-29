@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-echo Arret du pont PingChat / WhatsApp...
+echo Arret du pont Ping AI / WhatsApp...
 set found=0
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr /R /C:"127.0.0.1:3000 .*LISTENING"') do (
   taskkill /F /PID %%a >nul 2>nul

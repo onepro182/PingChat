@@ -1,4 +1,4 @@
-// PingChat - pont WhatsApp Web (NON OFFICIEL, local uniquement)
+// Ping AI - pont WhatsApp Web (NON OFFICIEL, local uniquement)
 // Utilise la bibliotheque Baileys. Ecoute seulement sur 127.0.0.1.
 // Les fichiers de session (data/) contiennent l'acces a ton WhatsApp : ne les partage jamais.
 import makeWASocket, {
@@ -832,7 +832,7 @@ function createAccount(id, dir) {
         o = JSON.parse(Buffer.concat([d.update(Buffer.from(o.data, 'base64')), d.final()]).toString('utf8'));
       } catch { throw Object.assign(new Error('Mot de passe incorrect ou fichier abime'), { code: 401 }); }
     }
-    if (!o || o.app !== 'pingchat' || !o.pro || !o.store || !Array.isArray(o.store.chats) || !Array.isArray(o.store.msgs)) throw Object.assign(new Error('Ce fichier n est pas une sauvegarde PingChat'), { code: 400 });
+    if (!o || o.app !== 'pingchat' || !o.pro || !o.store || !Array.isArray(o.store.chats) || !Array.isArray(o.store.msgs)) throw Object.assign(new Error('Ce fichier n est pas une sauvegarde Ping AI'), { code: 400 });
     return o;
   }
   function backupFiles() { try { return fs.readdirSync(BK_DIR).filter((f) => /^(auto|pre-restore)-.*\.json\.gz$/.test(f)).sort().reverse(); } catch { return []; } }
@@ -1127,7 +1127,7 @@ function webmOpusToOgg(buf) {
   let oh;
   if (head && head.length >= 19 && head.toString('latin1', 0, 8) === 'OpusHead') oh = Buffer.from(head);
   else { oh = Buffer.alloc(19); oh.write('OpusHead', 0, 'latin1'); oh[8] = 1; oh[9] = 1; oh.writeUInt16LE(312, 10); oh.writeUInt32LE(48000, 12); oh.writeUInt16LE(0, 16); oh[18] = 0; }
-  const tags = Buffer.concat([Buffer.from('OpusTags', 'latin1'), Buffer.from([8, 0, 0, 0]), Buffer.from('PingChat', 'latin1'), Buffer.from([0, 0, 0, 0])]);
+  const tags = Buffer.concat([Buffer.from('OpusTags', 'latin1'), Buffer.from([8, 0, 0, 0]), Buffer.from('Ping AI', 'latin1'), Buffer.from([0, 0, 0, 0])]);
   const serial = (Math.random() * 0xffffffff) >>> 0; let seq = 0; const pages = [];
   pages.push(oggPage(oh, 0, serial, seq++, 2)); pages.push(oggPage(tags, 0, serial, seq++, 0));
   let gp = 0; let total = 0;
@@ -1335,7 +1335,7 @@ const server = http.createServer(async (req, res) => {
     return json(res, 404, { ok: false });
   }
 
-  // Fichiers de l'interface PingChat (liste blanche stricte)
+  // Fichiers de l'interface Ping AI (liste blanche stricte)
   let rel = p === '/' ? 'index.html' : decodeURIComponent(p).replace(/^\/+/, '');
   const top = rel.split('/')[0];
   if (rel !== 'index.html' && rel !== 'dashboard.html' && !ALLOWED_DIRS.includes(top)) { res.writeHead(404); return res.end('not found'); }
@@ -1353,7 +1353,7 @@ server.on('error', (e) => {
   process.exit(1);
 });
 server.listen(PORT, HOST, () => {
-  if (!process.env.PINGCHAT_QUIET) console.log(`\n PingChat (pont WhatsApp) pret : http://localhost:${PORT}/\n Laisse cette fenetre ouverte. Ctrl+C pour arreter.\n`);
+  if (!process.env.PINGCHAT_QUIET) console.log(`\n Ping AI (pont WhatsApp) pret : http://localhost:${PORT}/\n Laisse cette fenetre ouverte. Ctrl+C pour arreter.\n`);
 });
 process.on('SIGINT', () => process.exit(0));
 
