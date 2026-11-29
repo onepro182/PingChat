@@ -27,7 +27,7 @@ jobs:
         working-directory: desktop
         shell: pwsh
         run: |
-          $exe = "dist\win-unpacked\Ping AI.exe"
+          $exe = "dist\win-unpacked\PingChat.exe"
           $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 20
           Write-Host "process alive: $(-not $p.HasExited)"
@@ -35,7 +35,7 @@ jobs:
           try { $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:38211/api/state; Write-Host "HTTP $($r.StatusCode) $($r.Content)"; $ok = $true } catch { Write-Host "HTTP failed: $_" }
           $log = Join-Path $env:APPDATA "PingChat\pingchat.log"
           if (Test-Path $log) { Write-Host "---- log ----"; Get-Content $log } else { Write-Host "NO LOG FILE" }
-          Get-Process | Where-Object { $_.Name -like "Ping AI*" } | Stop-Process -Force
+          Get-Process | Where-Object { $_.Name -like "PingChat*" } | Stop-Process -Force
           if (-not $ok) { exit 1 }
       - name: List
         working-directory: desktop
@@ -44,7 +44,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PingAI-windows
+          name: PingChat-windows
           path: |
             desktop/dist/*.exe
       - name: Attach to release
@@ -53,5 +53,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --title "Ping AI ${GITHUB_REF_NAME}" --notes "Windows build made by GitHub Actions on a real Windows machine. Unsigned: SmartScreen shows More info > Run anyway."
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --title "PingChat ${GITHUB_REF_NAME}" --notes "Windows build made by GitHub Actions on a real Windows machine. Unsigned: SmartScreen shows More info > Run anyway."
           gh release upload "${GITHUB_REF_NAME}" desktop/dist/*.exe --clobber

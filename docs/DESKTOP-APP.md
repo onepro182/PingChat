@@ -1,12 +1,12 @@
-# Ping AI for Windows (desktop app)
+# PingChat for Windows (desktop app)
 
-1. Download `PingAI-Portable-1.8.1.exe` from the Releases page:
+1. Download `PingChat-Portable-1.0.0.exe` from the Releases page:
    https://github.com/onepro182/PingChat/releases
 2. Double-click it. No Node, no terminal, no install needed.
 3. Windows may show "Windows protected your PC" (the app is not code-signed).
    Click **More info**, then **Run anyway**.
 4. Scan the QR code with WhatsApp (Linked devices).
-5. Closing the window sends Ping AI to the tray (near the clock). Right-click the tray icon to open, see status, start with Windows, or quit.
+5. Closing the window sends PingChat to the tray (near the clock). Right-click the tray icon to open, see status, start with Windows, or quit.
 
 Session data is stored in `%APPDATA%\PingChat\whatsapp-data`. The app listens on localhost only (port 38211).
 
@@ -26,7 +26,7 @@ Build it yourself: `cd desktop && npm install && npm run build`.
 - Send photos (with caption), videos and any file up to 30 MB (paperclip button, drag and drop, or paste).
 - Reply to a message (quote), and real emoji reactions (sent to WhatsApp, and reactions from others are shown).
 - Messages are marked as read on WhatsApp when you open the chat.
-- Calls: Ping AI cannot place or answer calls. An incoming call shows a banner with a Refuse button, and missed calls appear in the chat.
+- Calls: PingChat cannot place or answer calls. An incoming call shows a banner with a Refuse button, and missed calls appear in the chat.
 - Not available yet: sending voice notes (receiving works).
 
 ## v1.3
@@ -49,7 +49,7 @@ Menu > "Cabinet (outils pro)". Tout est par compte WhatsApp et reste dans `%APPD
 Confidentialite : les messages et donnees patients sont en clair sur le disque de ce PC. Utiliser BitLocker et un mot de passe Windows. Les reponses automatiques et rappels sont envoyes sous le nom du numero connecte, depuis ce PC, sans validation message par message.
 
 ## v1.5.1
-Ligne "A propos : Ping AI version X" en bas du menu parametres (lue depuis la version de l'application).
+Ligne "A propos : PingChat version X" en bas du menu parametres (lue depuis la version de l'application).
 
 ## v1.5.2
 Rendez-vous : correction de la detection des reponses (l'horloge du telephone n'est plus comparee, @lid resolu, discussion avec soi-meme, plus de formes de oui/non dont arabe et emoji, un patient peut changer sa reponse) et journal des reponses ignorees dans l'onglet Rendez-vous.
@@ -90,4 +90,4 @@ Rendez-vous : correction de la detection des reponses (l'horloge du telephone n'
 - Menu > "Tableau de bord" ouvre `dashboard.html` (page autonome, theme Pulse). Aussi accessible dans un navigateur sur http://127.0.0.1:38211/dashboard.html.
 - Contenu : rdv du jour et des 7 jours (confirmes / en attente / annules), taux de confirmation, non lus, sans reponse, temps de reponse median, satisfaction, messages 7 jours, heures de pointe, activite recente, automatisations, etiquettes. Choix du compte ou "Tous les comptes".
 - Interrupteur "Demo" (ou `dashboard.html?demo`) : donnees d'exemple generees dans la page, rien ne vient de vos patients. Sans pont lance (ex. GitHub Pages) la page affiche la demo automatiquement.
-- Donnees calculees localement a partir de ce que Ping AI a deja enregistre. Rien n'est envoye sur Internet.
+- Donnees calculees localement a partir de ce que PingChat a deja enregistre. Rien n'est envoye sur Internet.

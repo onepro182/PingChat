@@ -1,10 +1,10 @@
 @echo off
 rem ==========================================================
-rem  Ping AI - lanceur Windows
+rem  PingChat - lanceur Windows
 rem  Ouvre linterface dans le navigateur par defaut.
 rem  Aucune installation requise.
 rem ==========================================================
-title Ping AI
-echo Demarrage de Ping AI...
+title PingChat
+echo Demarrage de PingChat...
 start "" "%~dp0index.html"
 exit /b 0

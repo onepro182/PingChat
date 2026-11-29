@@ -1,7 +1,7 @@
 {
   "name": "pingchat-bridge",
   "version": "1.0.0",
-  "description": "Ping AI WhatsApp Web bridge (unofficial, local only)",
+  "description": "PingChat WhatsApp Web bridge (unofficial, local only)",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.mjs"

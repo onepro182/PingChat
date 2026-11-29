@@ -1,5 +1,5 @@
 /* ==========================================================
-   Ping AI - logique de l'interface
+   PingChat - logique de l'interface
    Discussions, messages texte / images / vocaux, recherche,
    mode sombre, reponses, emojis, sauvegarde locale.
    Aucune dependance externe : pur JavaScript.
@@ -162,11 +162,11 @@
   function updateTitle() {
     let n = CONVERSATIONS.reduce(function (s, c) { return s + (c.unread || 0); }, 0);
     if (typeof wb !== "undefined" && wb.on) wb.accounts.forEach(function (a) { if (a.id !== wb.acc) n += a.unread || 0; });
-    document.title = (n ? "(" + n + ") " : "") + "Ping AI";
+    document.title = (n ? "(" + n + ") " : "") + "PingChat";
   }
   function notifyIncoming(conv, text, accName, accId) {
     if (conv && conv.muted) return;
-    if (typeof wb !== "undefined" && wb.locked) { conv = { name: "Ping AI" }; text = "Nouveau message"; }
+    if (typeof wb !== "undefined" && wb.locked) { conv = { name: "PingChat" }; text = "Nouveau message"; }
     playSound("in");
     const title = accName ? conv.name + " · " + accName : conv.name;
     if (settings.notif && document.hidden && "Notification" in window && Notification.permission === "granted") {
@@ -409,7 +409,7 @@
   }
 
   document.querySelectorAll('.chat-header-actions .icon-btn[title^="Appel"]').forEach(function (b) {
-    b.addEventListener("click", function () { toast("Les appels ne sont pas possibles dans Ping AI : passe par ton telephone. Les appels entrants s'affichent ici et tu peux les refuser."); });
+    b.addEventListener("click", function () { toast("Les appels ne sont pas possibles dans PingChat : passe par ton telephone. Les appels entrants s'affichent ici et tu peux les refuser."); });
   });
 
   // ---------- Nouvelle discussion ----------
@@ -1260,7 +1260,7 @@
     const nAt = r.rows.filter(function (x) { return x.at > Date.now(); }).length;
     out.appendChild(el("p", "pro-note", r.rows.length + " ligne(s) lues dont " + nAt + " rendez-vous a venir. Apercu des 5 premieres :"));
     r.rows.slice(0, 5).forEach(function (x) { const row = el("div", "pro-item"); const tx = el("div"); tx.appendChild(el("b", "", (x.name || "(sans nom)") + " · " + x.phone)); tx.appendChild(el("small", "", (x.label ? "Etiquette : " + x.label + " · " : "") + (x.at ? "RDV : " + when(x.at) : ""))); row.appendChild(tx); out.appendChild(row); });
-    const go = el("button", "btn", "Importer " + r.rows.length + " patient(s)"); go.onclick = function () { if (!confirm("Importer " + r.rows.length + " ligne(s) dans le compte " + accNameById(wb.acc) + " ?\n\nAucun message n'est envoye. Les rappels de rendez-vous partiront automatiquement a l'heure prevue (si Ping AI est ouvert).")) return; go.disabled = true; wbApi("import", { rows: r.rows }).then(function (x) { go.disabled = false; if (!x || !x.ok) return toast("Echec : " + ((x && x.error) || "")); const R = x.result; out.innerHTML = ""; out.appendChild(el("p", "pro-note", R.added + " patient(s) importes, " + R.names + " nom(s), " + R.tagged + " etiquette(s), " + R.appts + " rendez-vous." + (R.skipped.length ? " Ignores : " + R.skipped.slice(0, 8).map(function (s) { return "ligne " + s.line + " (" + s.why + ")"; }).join(", ") + (R.skipped.length > 8 ? "..." : "") : ""))); wbLoadPro(); wbRefreshChats(); }); }; out.appendChild(go);
+    const go = el("button", "btn", "Importer " + r.rows.length + " patient(s)"); go.onclick = function () { if (!confirm("Importer " + r.rows.length + " ligne(s) dans le compte " + accNameById(wb.acc) + " ?\n\nAucun message n'est envoye. Les rappels de rendez-vous partiront automatiquement a l'heure prevue (si PingChat est ouvert).")) return; go.disabled = true; wbApi("import", { rows: r.rows }).then(function (x) { go.disabled = false; if (!x || !x.ok) return toast("Echec : " + ((x && x.error) || "")); const R = x.result; out.innerHTML = ""; out.appendChild(el("p", "pro-note", R.added + " patient(s) importes, " + R.names + " nom(s), " + R.tagged + " etiquette(s), " + R.appts + " rendez-vous." + (R.skipped.length ? " Ignores : " + R.skipped.slice(0, 8).map(function (s) { return "ligne " + s.line + " (" + s.why + ")"; }).join(", ") + (R.skipped.length > 8 ? "..." : "") : ""))); wbLoadPro(); wbRefreshChats(); }); }; out.appendChild(go);
   }
   function wbExportChat(conv) {
     if (!conv.wb) return toast("Export disponible avec WhatsApp Web");
@@ -1269,7 +1269,7 @@
     wbApi("messages?jid=" + encodeURIComponent(conv.jid)).then(function (r) {
       const list = (r && (r.messages || r.items)) || [];
       if (!list.length) return toast("Rien a exporter");
-      let h = "<!doctype html><meta charset=utf-8><title>" + esc(conv.name) + "</title><style>body{font:14px Arial,sans-serif;max-width:700px;margin:20px auto}h1{font-size:20px}.m{margin:6px 0;padding:6px 10px;border-radius:8px;background:#eee;page-break-inside:avoid}.me{background:#dcf8c6;margin-left:60px}.t{color:#666;font-size:11px}</style>" + ((wb.pro && wb.pro.brand && wb.pro.brand.logo) ? "<img src='" + wb.pro.brand.logo + "' height=48>" : "") + "<h1>" + esc((wb.pro && wb.pro.brand && wb.pro.brand.name) ? wb.pro.brand.name + " : " : "") + "Discussion avec " + esc(conv.name) + "</h1><p class=t>Exportee le " + esc(new Date().toLocaleString("fr-FR")) + " depuis Ping AI. Document confidentiel.</p>";
+      let h = "<!doctype html><meta charset=utf-8><title>" + esc(conv.name) + "</title><style>body{font:14px Arial,sans-serif;max-width:700px;margin:20px auto}h1{font-size:20px}.m{margin:6px 0;padding:6px 10px;border-radius:8px;background:#eee;page-break-inside:avoid}.me{background:#dcf8c6;margin-left:60px}.t{color:#666;font-size:11px}</style>" + ((wb.pro && wb.pro.brand && wb.pro.brand.logo) ? "<img src='" + wb.pro.brand.logo + "' height=48>" : "") + "<h1>" + esc((wb.pro && wb.pro.brand && wb.pro.brand.name) ? wb.pro.brand.name + " : " : "") + "Discussion avec " + esc(conv.name) + "</h1><p class=t>Exportee le " + esc(new Date().toLocaleString("fr-FR")) + " depuis PingChat. Document confidentiel.</p>";
       list.forEach(function (m) { const ts = m.ts ? new Date(m.ts * 1000).toLocaleString("fr-FR") : ""; const body = m.text || m.caption || (m.type ? "[" + m.type + "]" : "") || (m.media ? "[" + (m.media.name || "media") + "]" : ""); h += "<div class='m" + (m.fromMe ? " me" : "") + "'><div class=t>" + esc(m.fromMe ? "Moi" : conv.name) + " · " + esc(ts) + "</div>" + esc(body).replace(/\n/g, "<br>") + "</div>"; });
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([h], { type: "text/html" })); a.download = "discussion-" + String(conv.name).replace(/[^\w-]+/g, "_") + ".html"; document.body.appendChild(a); a.click(); a.remove(); toast("Discussion exportee (" + list.length + " messages)");
     });
@@ -1591,7 +1591,7 @@
       callInfo = d;
       const who = d.name + (wb.accounts.length > 1 ? " · " + accNameById(d.acc) : "");
       $("call-who").textContent = who;
-      $("call-sub").textContent = (d.video ? "Appel video" : "Appel vocal") + " entrant. Ping AI ne peut pas decrocher : reponds sur ton telephone.";
+      $("call-sub").textContent = (d.video ? "Appel video" : "Appel vocal") + " entrant. PingChat ne peut pas decrocher : reponds sur ton telephone.";
       ban.classList.remove("hidden"); playSound("in");
       if (settings.notif && document.hidden && "Notification" in window && Notification.permission === "granted") {
         try { new Notification("Appel de " + who, { body: "Reponds sur ton telephone", icon: "assets/logo.svg" }); } catch (x) {}
@@ -1947,7 +1947,7 @@
       const sv = el("button", "btn", "Enregistrer"); sv.onclick = function () { saveKey("quick", rows); };
       const bar = el("div", "pro-bar"); bar.appendChild(add); bar.appendChild(sv); body.appendChild(bar);
     } else if (t === "auto") {
-      const A = P.auto; body.appendChild(el("p", "pro-note", "Maintenant : " + (P.open ? "cabinet OUVERT (pas de reponse automatique)" : "cabinet FERME") + ". Une seule reponse par contact et par periode de fermeture. Les groupes sont ignores. Marche seulement quand Ping AI est ouvert et connecte."));
+      const A = P.auto; body.appendChild(el("p", "pro-note", "Maintenant : " + (P.open ? "cabinet OUVERT (pas de reponse automatique)" : "cabinet FERME") + ". Une seule reponse par contact et par periode de fermeture. Les groupes sont ignores. Marche seulement quand PingChat est ouvert et connecte."));
       const on = el("input"); on.type = "checkbox"; on.checked = !!A.on; const lw = el("label", "pro-f inline"); lw.appendChild(on); lw.appendChild(el("span", "", "Activer la reponse automatique hors horaires")); body.appendChild(lw);
       const txt = ta(A.text); body.appendChild(field("Message", txt));
       const names = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]; const days = []; 
@@ -1966,13 +1966,13 @@
       const add = el("button", "btn secondary", "+ Etiquette"); add.onclick = function () { rows.push({ id: "", name: "", color: "#7c5cd6" }); paint(); };
       const sv = el("button", "btn", "Enregistrer"); sv.onclick = function () { saveKey("labels", rows); }; const bar = el("div", "pro-bar"); bar.appendChild(add); bar.appendChild(sv); body.appendChild(bar);
     } else if (t === "sched") {
-      body.appendChild(el("p", "pro-note", "Le message part seulement si Ping AI est ouvert et connecte a l'heure prevue (retard accepte : 30 min). Sinon il est marque « manque » et n'est PAS envoye. Rien n'est envoye depuis un serveur."));
+      body.appendChild(el("p", "pro-note", "Le message part seulement si PingChat est ouvert et connecte a l'heure prevue (retard accepte : 30 min). Sinon il est marque « manque » et n'est PAS envoye. Rien n'est envoye depuis un serveur."));
       const sel = chatSelect(wb.proPre); const txt = ta("", "Message"); const dt = inp("datetime-local", ""); body.appendChild(field("Contact", sel)); body.appendChild(field("Message", txt)); body.appendChild(field("Date et heure", dt));
       const go = el("button", "btn", "Programmer"); go.onclick = function () { if (!sel.value || !txt.value.trim() || !dt.value) return toast("Contact, message et date sont obligatoires"); wbApi("sched-add", { jid: sel.value, text: txt.value, at: new Date(dt.value).getTime() }).then(function (r) { if (r && r.ok) { toast("Message programme"); proTab("sched"); } else toast("Echec : " + ((r && r.error) || "")); }); }; body.appendChild(go);
       const list = el("div", "pro-list"); body.appendChild(list);
       wbApi("sched").then(function (r) { (r.items || []).slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (s) { const row = el("div", "pro-item"); const tx = el("div"); tx.appendChild(el("b", "", s.name + " · " + when(s.at))); tx.appendChild(el("small", "", s.text.slice(0, 100))); row.appendChild(tx); row.appendChild(el("span", "list-badge st-" + s.status, ST_LABEL[s.status] || s.status)); const d = el("button", "btn secondary", s.status === "pending" ? "Annuler" : "✕"); d.onclick = function () { wbApi("sched-del", { id: s.id }).then(function () { proTab("sched"); }); }; row.appendChild(d); list.appendChild(row); }); if (!(r.items || []).length) list.appendChild(el("div", "list-empty", "Aucun message programme")); });
     } else if (t === "appts") {
-      body.appendChild(el("p", "pro-note", "Un rappel est envoye automatiquement avant le rendez-vous (Ping AI doit etre ouvert a ce moment). Si le patient repond OUI/OK/confirme (ou NON/annule), le statut change. Detection par mots-cles : une reponse ambigue reste « rappel envoye »."));
+      body.appendChild(el("p", "pro-note", "Un rappel est envoye automatiquement avant le rendez-vous (PingChat doit etre ouvert a ce moment). Si le patient repond OUI/OK/confirme (ou NON/annule), le statut change. Detection par mots-cles : une reponse ambigue reste « rappel envoye »."));
       const sel = chatSelect(wb.proPre); const dt = inp("datetime-local", ""); const note = inp("text", "", "Motif (facultatif)"); body.appendChild(field("Patient", sel)); body.appendChild(field("Date et heure", dt)); body.appendChild(field("Note", note));
       const tsel = el("select", "ask-input"); tsel.appendChild(new Option("Rappel standard", "")); (P.types || []).forEach(function (x) { tsel.appendChild(new Option(x.name, x.id)); }); if ((P.types || []).length) body.appendChild(field("Type (message de rappel)", tsel)); const go = el("button", "btn", "Ajouter le rendez-vous"); go.onclick = function () { if (!sel.value || !dt.value) return toast("Patient et date obligatoires"); wbApi("appt-add", { jid: sel.value, at: new Date(dt.value).getTime(), note: note.value, type: tsel.value }).then(function (r) { if (r && r.ok) { toast("Rendez-vous ajoute"); proTab("appts"); } else toast("Echec : " + ((r && r.error) || "")); }); }; body.appendChild(go);
       const rh = inp("number", P.remind.hours || 24); rh.min = 1; rh.max = 168; const rt = ta(P.remind.text); body.appendChild(el("h4", "", "Message de rappel")); body.appendChild(field("Heures avant le rendez-vous", rh)); body.appendChild(field("Texte ({nom} {date} {heure})", rt));
@@ -2014,7 +2014,7 @@
     } else if (t === "note") {
       const jid = wb.proPre; const conv = CONVERSATIONS.filter(function (c) { return c.jid === jid; })[0];
       body.appendChild(el("h4", "", "Note privee : " + (conv ? conv.name : "")));
-      body.appendChild(el("p", "pro-note", "Visible seulement par toi. Jamais envoyee au patient. Stockee en clair dans le dossier de donnees de Ping AI sur ce PC (pas dans le cloud)."));
+      body.appendChild(el("p", "pro-note", "Visible seulement par toi. Jamais envoyee au patient. Stockee en clair dans le dossier de donnees de PingChat sur ce PC (pas dans le cloud)."));
       const T = ta("", "Antecedents, allergies, remarques..."); T.rows = 8; body.appendChild(T);
       const meta = el("small", "pro-note", ""); body.appendChild(meta);
       wbApi("note?jid=" + encodeURIComponent(jid)).then(function (r) { T.value = r.text || ""; meta.textContent = r.at ? "Derniere modification : " + when(r.at) : ""; });
@@ -2027,7 +2027,7 @@
         body.appendChild(el("h4", "", title)); body.appendChild(el("p", "pro-note", desc));
         const on = el("input"); on.type = "checkbox"; on.checked = !!cfg.on; const lw = el("label", "pro-f inline"); lw.appendChild(on); lw.appendChild(el("span", "", "Activer")); body.appendChild(lw);
         const tx = ta(cfg.text); body.appendChild(field("Message", tx));
-        const sv = el("button", "btn secondary", "Enregistrer"); sv.onclick = function () { if (on.checked && !confirm("Activer « " + title + " » ?\n\nPing AI enverra ce message automatiquement (seulement quand il est ouvert et connecte). Risque de blocage WhatsApp plus eleve.")) { return; } saveKey(key, { on: on.checked, text: tx.value }, on.checked ? "Active" : "Desactive"); }; body.appendChild(sv);
+        const sv = el("button", "btn secondary", "Enregistrer"); sv.onclick = function () { if (on.checked && !confirm("Activer « " + title + " » ?\n\nPingChat enverra ce message automatiquement (seulement quand il est ouvert et connecte). Risque de blocage WhatsApp plus eleve.")) { return; } saveKey(key, { on: on.checked, text: tx.value }, on.checked ? "Active" : "Desactive"); }; body.appendChild(sv);
       }
       block("Message de bienvenue", "Envoye UNE fois, au tout premier message d'un numero que tu n'as pas dans tes contacts. Pas envoye si la reponse d'absence ou le mode conge repond deja, ni aux groupes.", W, "welcome");
       block("Sondage de satisfaction (1 a 5)", "2 h apres un rendez-vous CONFIRME par le patient (et au plus tard 24 h apres), un seul message. Si le patient repond par un chiffre de 1 a 5, la note est gardee (moyenne 30 jours dans le Rapport). Rien d'autre n'est envoye.", S, "survey");
@@ -2049,7 +2049,7 @@
       });
     } else if (t === "spam") {
       const C = P.spamCfg || { on: false, words: [] };
-      body.appendChild(el("p", "pro-note", "Filtre anti-spam PRUDENT : il regarde seulement le tout premier message d'un numero inconnu. S'il contient un de ces mots, il est SIGNALE ici (et aucun message automatique n'est envoye a ce numero). Ping AI ne bloque JAMAIS tout seul : c'est toi qui cliques Bloquer. Un mot trop courant peut signaler un vrai patient."));
+      body.appendChild(el("p", "pro-note", "Filtre anti-spam PRUDENT : il regarde seulement le tout premier message d'un numero inconnu. S'il contient un de ces mots, il est SIGNALE ici (et aucun message automatique n'est envoye a ce numero). PingChat ne bloque JAMAIS tout seul : c'est toi qui cliques Bloquer. Un mot trop courant peut signaler un vrai patient."));
       const on = el("input"); on.type = "checkbox"; on.checked = !!C.on; const lw = el("label", "pro-f inline"); lw.appendChild(on); lw.appendChild(el("span", "", "Activer le signalement")); body.appendChild(lw);
       const wd = ta((C.words || []).join("\n")); body.appendChild(field("Mots (un par ligne)", wd));
       const sv = el("button", "btn secondary", "Enregistrer"); sv.onclick = function () { saveKey("spamcfg", { on: on.checked, words: wd.value.split("\n") }, "Enregistre"); }; body.appendChild(sv);
@@ -2078,7 +2078,7 @@
       const bar0 = el("div", "pro-bar"); bar0.appendChild(pick); bar0.appendChild(rm); body.appendChild(bar0); body.appendChild(fi);
       const sv = el("button", "btn", "Enregistrer"); sv.onclick = function () { saveKey("brand", { name: nm.value, color: color, logo: logo }, "Identite enregistree"); }; body.appendChild(sv);
     } else if (t === "import") {
-      body.appendChild(el("p", "pro-note", "Importe une liste de patients depuis un fichier CSV (dans Excel : Enregistrer sous > CSV). Colonnes reconnues par leur titre : nom, telephone (obligatoire), etiquette, rdv (date et heure, ex. 2026-12-03 10:30), motif. Rien n'est envoye aux patients : ca enregistre les noms (localement dans Ping AI, pas dans ton telephone), les etiquettes et les rendez-vous a venir. Les numeros marocains 06.. / 07.. sont convertis en +212. Ping AI ne verifie PAS que le numero a WhatsApp."));
+      body.appendChild(el("p", "pro-note", "Importe une liste de patients depuis un fichier CSV (dans Excel : Enregistrer sous > CSV). Colonnes reconnues par leur titre : nom, telephone (obligatoire), etiquette, rdv (date et heure, ex. 2026-12-03 10:30), motif. Rien n'est envoye aux patients : ca enregistre les noms (localement dans PingChat, pas dans ton telephone), les etiquettes et les rendez-vous a venir. Les numeros marocains 06.. / 07.. sont convertis en +212. PingChat ne verifie PAS que le numero a WhatsApp."));
       const out = el("div"); const fi = document.createElement("input"); fi.type = "file"; fi.accept = ".csv,text/csv,text/plain"; fi.className = "hidden";
       fi.onchange = function () { const f = fi.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = function () { csvPreview(String(rd.result), out); }; rd.readAsText(f); };
       const pick = el("button", "btn", "Choisir un fichier CSV..."); pick.onclick = function () { fi.click(); }; body.appendChild(pick); body.appendChild(fi); body.appendChild(out);
@@ -2117,7 +2117,7 @@
       });
     } else if (t === "vac") {
       const V = P.vacation || { on: false, until: "", text: "" };
-      body.appendChild(el("p", "pro-note", "Mode conge : pendant cette periode, la 1re fois qu'un patient t'ecrit il recoit ce message (une seule fois par contact et par conge, groupes ignores). Il se coupe tout seul apres la date de retour. Marche seulement quand Ping AI est ouvert et connecte."));
+      body.appendChild(el("p", "pro-note", "Mode conge : pendant cette periode, la 1re fois qu'un patient t'ecrit il recoit ce message (une seule fois par contact et par conge, groupes ignores). Il se coupe tout seul apres la date de retour. Marche seulement quand PingChat est ouvert et connecte."));
       const on = el("input"); on.type = "checkbox"; on.checked = !!V.on; const lw = el("label", "pro-f inline"); lw.appendChild(on); lw.appendChild(el("span", "", "Activer le mode conge")); body.appendChild(lw);
       const un = inp("date", V.until || ""); body.appendChild(field("Date de retour (derniere journee de conge incluse)", un));
       const tx = ta(V.text); body.appendChild(field("Message ({date} = date de retour)", tx));
@@ -2149,11 +2149,11 @@
       const rs = el("button", "btn secondary", "Restaurer depuis un fichier..."); rs.onclick = function () { fi.click(); };
       const bar = el("div", "pro-bar"); bar.appendChild(dl); bar.appendChild(rs); body.appendChild(bar); body.appendChild(fi);
       body.appendChild(el("h4", "", "Sauvegardes automatiques (1 par jour, les 10 dernieres)"));
-      body.appendChild(el("p", "pro-note", "Faites quand Ping AI est ouvert, dans le dossier du compte sur ce PC. Elles ne sont pas chiffrees : elles protegent d'une erreur, pas d'une panne de disque."));
+      body.appendChild(el("p", "pro-note", "Faites quand PingChat est ouvert, dans le dossier du compte sur ce PC. Elles ne sont pas chiffrees : elles protegent d'une erreur, pas d'une panne de disque."));
       const list = el("div", "pro-list"); body.appendChild(list);
       wbApi("backups").then(function (r) { (r.items || []).forEach(function (b) { const row = el("div", "pro-item"); const tx = el("div"); tx.appendChild(el("b", "", (b.name.indexOf("pre-") === 0 ? "Avant restauration · " : "Auto · ") + when(b.at))); tx.appendChild(el("small", "", Math.round(b.size / 1024) + " Ko")); row.appendChild(tx); const bt = el("button", "btn secondary", "Restaurer"); bt.onclick = function () { doRestore({ file: b.name }, "cette sauvegarde"); }; row.appendChild(bt); list.appendChild(row); }); if (!(r.items || []).length) list.appendChild(el("div", "list-empty", "Pas encore de sauvegarde automatique (la premiere est faite apres 1 minute d'utilisation)")); });
     } else if (t === "lock") {
-      const L = lockCfg(); body.appendChild(el("p", "pro-note", "Le code verrouille l'ecran de Ping AI (demarrage et inactivite) et masque le texte des notifications. Ce n'est PAS un chiffrement : les fichiers de donnees sur le disque restent lisibles par quelqu'un qui a acces a la session Windows. Active aussi BitLocker et un mot de passe Windows."));
+      const L = lockCfg(); body.appendChild(el("p", "pro-note", "Le code verrouille l'ecran de PingChat (demarrage et inactivite) et masque le texte des notifications. Ce n'est PAS un chiffrement : les fichiers de donnees sur le disque restent lisibles par quelqu'un qui a acces a la session Windows. Active aussi BitLocker et un mot de passe Windows."));
       body.appendChild(el("p", "", L ? "Verrouillage actif (apres " + L.mins + " min d'inactivite)." : "Aucun code defini."));
       const set = el("button", "btn", L ? "Changer le code" : "Definir un code"); set.onclick = function () { askText("Nouveau code (4 a 8 chiffres)", "1234").then(function (v) { if (v === null) return; if (!/^\d{4,8}$/.test(v)) return toast("4 a 8 chiffres"); lockSet(v, L ? L.mins : 5).then(function () { toast("Code enregistre"); proTab("lock"); }); }); }; body.appendChild(set);
       if (L) {
@@ -2163,7 +2163,7 @@
         const off = el("button", "btn secondary", "Supprimer le code"); off.onclick = function () { askText("Code actuel", "").then(function (v) { if (v === null) return; lockCheck(v).then(function (ok) { if (ok) { localStorage.removeItem(LOCK_KEY); toast("Code supprime"); proTab("lock"); } else toast("Code incorrect"); }); }); }; body.appendChild(off);
       }
     } else if (t === "share") {
-      body.appendChild(el("p", "pro-note", "Medecin + secretaire sur deux PC : Ping AI ne partage PAS les donnees entre deux PC (pas de cloud, par choix). La solution la plus simple et sure : sur le 2e PC, installe Ping AI et scanne son QR avec le meme telephone (Appareils connectes : WhatsApp en accepte jusqu'a 4). Les deux PC recoivent les messages et peuvent repondre."));
+      body.appendChild(el("p", "pro-note", "Medecin + secretaire sur deux PC : PingChat ne partage PAS les donnees entre deux PC (pas de cloud, par choix). La solution la plus simple et sure : sur le 2e PC, installe PingChat et scanne son QR avec le meme telephone (Appareils connectes : WhatsApp en accepte jusqu'a 4). Les deux PC recoivent les messages et peuvent repondre."));
       ["Activer la reponse automatique et les rappels de rendez-vous sur UN SEUL PC, sinon le patient recoit les messages en double.", "Les etiquettes, rendez-vous, reponses rapides et messages programmes ne sont pas synchronises entre les deux PC.", "Les deux PC ecrivent sous le meme numero : le patient ne voit pas qui repond."].forEach(function (x) { body.appendChild(el("p", "pro-note", "• " + x)); });
     }
   }
@@ -2188,7 +2188,7 @@
   ["mousemove", "keydown", "click"].forEach(function (ev) { document.addEventListener(ev, function () { if (!wb.locked) lockArm(); }, true); });
   if (lockCfg()) lockShow();
 
-  fetch("api/version").then(function (r) { return r.json(); }).then(function (v) { if (v && v.version) $("about-line").textContent = "A propos : Ping AI version " + v.version; }).catch(function () {});
+  fetch("api/version").then(function (r) { return r.json(); }).then(function (v) { if (v && v.version) $("about-line").textContent = "A propos : PingChat version " + v.version; }).catch(function () {});
   // ---------- v1.6 : tableau de bord ----------
   const DS_LABEL = { pending: "en attente", reminded: "rappel envoye", confirmed: "CONFIRME", cancelled: "ANNULE", past: "passe" };
   let dashTimer = null, dashSel = "all";
@@ -2263,7 +2263,7 @@
     d.sched.next.forEach(function (s) { const r = el("div", "pro-item"); const tx = el("div"); tx.appendChild(el("b", "", when(s.at) + " · " + s.name)); tx.appendChild(el("small", "", s.text)); r.appendChild(tx); c.appendChild(r); }); g.appendChild(c);
     // automatisations
     c = card("Automatisations");
-    [["Reponse auto hors horaires", d.auto.on ? "ON" + (d.auto.open ? " (cabinet ouvert maintenant)" : " (cabinet ferme maintenant)") : "OFF"], ["Rappels de rendez-vous", d.auto.reminderHours + " h avant"], ["PC qui les execute", d.auto.pc + " (seulement quand Ping AI est ouvert et connecte ici)"], ["Connexion", (CONN[d.status] || d.status) + (d.me ? " · " + d.me : "")]].forEach(function (x) { const r = el("div", "pro-item"); const tx = el("div"); tx.appendChild(el("b", "", x[0])); tx.appendChild(el("small", "pro-why", x[1])); r.appendChild(tx); c.appendChild(r); }); g.appendChild(c);
+    [["Reponse auto hors horaires", d.auto.on ? "ON" + (d.auto.open ? " (cabinet ouvert maintenant)" : " (cabinet ferme maintenant)") : "OFF"], ["Rappels de rendez-vous", d.auto.reminderHours + " h avant"], ["PC qui les execute", d.auto.pc + " (seulement quand PingChat est ouvert et connecte ici)"], ["Connexion", (CONN[d.status] || d.status) + (d.me ? " · " + d.me : "")]].forEach(function (x) { const r = el("div", "pro-item"); const tx = el("div"); tx.appendChild(el("b", "", x[0])); tx.appendChild(el("small", "pro-why", x[1])); r.appendChild(tx); c.appendChild(r); }); g.appendChild(c);
     // etiquettes
     c = card("Patients par etiquette"); if (!d.labels.length) c.appendChild(empty("Aucune etiquette (Cabinet > Etiquettes)"));
     const mx = Math.max(1, Math.max.apply(null, d.labels.map(function (l) { return l.n; })));
@@ -2273,7 +2273,7 @@
     const mm = Math.max(1, Math.max.apply(null, d.days.map(function (x) { return Math.max(x.in, x.out); })));
     const ch = el("div", "wk-chart");
     d.days.forEach(function (x) { const col = el("div", "wk-col"); const bars = el("div", "wk-bars"); const bi = el("i", "wk-in"); bi.style.height = Math.round(100 * x.in / mm) + "%"; bi.title = x.in + " recus"; const bo = el("i", "wk-out"); bo.style.height = Math.round(100 * x.out / mm) + "%"; bo.title = x.out + " envoyes"; bars.appendChild(bi); bars.appendChild(bo); col.appendChild(bars); col.appendChild(el("small", "", new Date(x.t).toLocaleDateString("fr-FR", { weekday: "short" }))); col.appendChild(el("small", "wk-n", x.in + "/" + x.out)); ch.appendChild(col); });
-    c.appendChild(ch); c.appendChild(el("p", "pro-note", "Barres : messages recus (indigo) / envoyes (corail) par jour, discussions individuelles, seulement ce que Ping AI a vu."));
+    c.appendChild(ch); c.appendChild(el("p", "pro-note", "Barres : messages recus (indigo) / envoyes (corail) par jour, discussions individuelles, seulement ce que PingChat a vu."));
     const kw = el("div", "kpis"); kw.appendChild(kpi(d.week.reminded, "rappels envoyes")); kw.appendChild(kpi(d.week.confirmed, "confirmations", "good")); kw.appendChild(kpi(d.week.cancelled, "annulations", d.week.cancelled ? "warn" : "")); kw.appendChild(kpi(d.week.noReply, "sans reponse au rappel", d.week.noReply ? "warn" : ""));
     c.appendChild(kw); g.appendChild(c);
     b.appendChild(g);
