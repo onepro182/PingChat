@@ -289,6 +289,19 @@ function createAccount(id, dir) {
   function credsOk(f) { try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); return !!(o && o.noiseKey && o.signedIdentityKey); } catch { return false; } }
   function protectCreds() { try { if (fs.existsSync(CREDS) && credsOk(CREDS)) fs.copyFileSync(CREDS, CREDS_BAK); else if (credsOk(CREDS_BAK)) { fs.copyFileSync(CREDS_BAK, CREDS); console.error('session restauree depuis la copie de secours'); } } catch {} }
   function scheduleStart(ms) { if (removed) return; clearTimeout(restartTimer); restartTimer = setTimeout(() => { start().catch((e) => { console.error('Erreur de redemarrage :', e); scheduleStart(10000); }); }, ms); }
+  // Demande au telephone les messages plus anciens d'une discussion (une fois par session et par discussion)
+  const backfilled = new Set();
+  function backfill(jid) {
+    try {
+      if (!sock || state.status !== 'open' || backfilled.has(jid)) return;
+      const list = (msgs.get(jid) || []).filter((m) => m.k);
+      if (list.length >= 40) return;
+      backfilled.add(jid);
+      const old = list[0];
+      if (!old) return;
+      sock.fetchMessageHistory(50, { remoteJid: old.k.rj || jid, id: old.id, fromMe: !!old.fromMe, participant: old.k.p || undefined }, old.ts).catch((e) => console.error('historique', String(e.message || e)));
+    } catch (e) { console.error('historique', String(e.message || e)); }
+  }
   async function start() {
     if (removed || starting) return;
     starting = true; let saveCreds;
@@ -307,7 +320,7 @@ function createAccount(id, dir) {
       logger: pino({ level: 'silent' }),
       browser: Browsers.macOS('Desktop'),
       markOnlineOnConnect: false,       // ne te montre pas "en ligne"
-      syncFullHistory: false,
+      syncFullHistory: false,           // (true fait refuser la connexion par WhatsApp : code 428) l'historique plus ancien est demande discussion par discussion
       generateHighQualityLinkPreview: false,
       keepAliveIntervalMs: 20000,
       connectTimeoutMs: 60000,
@@ -325,7 +338,7 @@ function createAccount(id, dir) {
       }
       if (u.connection === 'open') {
         state.status = 'open'; state.qr = null; failCount = 0; protectCreds();
-        resolveLids(); loadGroups();
+        resolveLids(); loadGroups(); backfilled.clear(); setTimeout(() => { try { [...chats.entries()].sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 15).forEach(([j]) => { if (!isGroup(j)) backfill(j); }); } catch {} }, 20000);
         state.me = sock.user ? { id: jidNormalizedUser(sock.user.id), name: sock.user.name || '' } : null;
         emit('state', publicState());
       }
@@ -1048,7 +1061,7 @@ function createAccount(id, dir) {
   return {
     id, publicState, unreadTotal, canon, destroy,
     chatList: () => [...chats.keys()].map(chatView).filter((c) => c.ts || c.last).sort((a, b) => b.ts - a.ts),
-    messages: (jid) => { jid = canon(jid); const ch = chats.get(jid); if (ch) { ch.unread = 0; saveSoon(); emit('chat', chatView(jid)); } markRead(jid); if (!isGroup(jid) && sock && state.status === 'open') sock.presenceSubscribe(jid).catch(() => {}); return (msgs.get(jid) || []).filter((m) => !m.hidden); },
+    messages: (jid) => { jid = canon(jid); const ch = chats.get(jid); if (ch) { ch.unread = 0; saveSoon(); emit('chat', chatView(jid)); } markRead(jid); if (!isGroup(jid) && sock && state.status === 'open') sock.presenceSubscribe(jid).catch(() => {}); backfill(jid); return (msgs.get(jid) || []).filter((m) => !m.hidden); },
     deleteForAll, deleteForMe, editMsg, forward, star, starred, search, groupInfo, typing, avatar,
     proPublic, proSet, waitAdd, waitDel, waitOffer, waitList, freeSlots, spamAct, spamList: () => pro.spam.slice().reverse(), importPatients, waLink, libAdd, libDel, libSend, libList: () => pro.library, brandGet: () => pro.brand, apptSet, noteGet, noteSet, noteJids: () => Object.keys(pro.notes), backupMake, backupRestoreText, backupRestoreFile, backupList, backupAutoTick, tagChat, schedAdd, schedDel, apptAdd, apptDel, schedList: () => pro.sched.slice(-300), proLog: () => pro.log.slice().reverse(), apptList: () => pro.appts.slice(-300), _proTick: proTick, _pro: () => pro, dashboard, chatFlag, gallery, sendLocation, statusList, postStatus, deleteStatus, groupCreate, groupManage,
     send, sendMedia, react, rejectCall, mediaFile,

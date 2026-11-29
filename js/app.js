@@ -1640,7 +1640,7 @@
       const mine = function (d) { return d.acc === wb.acc; };
       es.addEventListener("accounts", function (e) { wbSetAccounts(JSON.parse(e.data).accounts); });
       es.addEventListener("state", function (e) { const d = JSON.parse(e.data); if (mine(d)) { const was = wb.status; wbShowState(d); if (d.status === "open" && was !== "open") toast("Connecte : " + accNameById(wb.acc) + " ✔"); } });
-      es.addEventListener("chats", function (e) { const d = JSON.parse(e.data); if (mine(d) && wb.status === "open") wbRefreshChats(); });
+      es.addEventListener("chats", function (e) { const d = JSON.parse(e.data); if (mine(d) && wb.status === "open") { wbRefreshChats(); clearTimeout(wb.histT); wb.histT = setTimeout(function () { const cv = activeId && getConv(activeId); if (cv && cv.wb && cv.loaded) wbLoad(cv); }, 1200); } });
       es.addEventListener("chat", function (e) {
         const c = JSON.parse(e.data); if (!mine(c)) return; let ex = getConv("x" + c.jid);
         if (!ex) { ex = wbMakeConv(c); CONVERSATIONS.push(ex); }
